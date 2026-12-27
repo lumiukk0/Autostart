@@ -21,7 +21,7 @@ object Logger {
     fun add(context: Context, message: String) {
         val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         val stamp = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
-        val line = "$stamp  ${message.replace("\n", " ")}"
+        val line = formatLogLine(stamp, message)
         val old = prefs.getString(KEY, "") ?: ""
         prefs.edit().putString(KEY, appendTrimmed(old, line, MAX_LINES)).commit()
     }
@@ -76,22 +76,12 @@ object LaunchVerifier {
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
         val events = usm.queryEvents(sinceMs - 2000, System.currentTimeMillis())
         val e = UsageEvents.Event()
-        var seen = false
-        var lastForeground: String? = null
+        val foreground = mutableListOf<String>()
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
-            if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                lastForeground = e.packageName
-                if (e.packageName == pkg) seen = true
-            }
+            if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) foreground.add(e.packageName)
         }
-        return if (seen) {
-            "OK: $pkg is open (came to the foreground)"
-        } else {
-            "NOT OPEN: $pkg did not come to the foreground. " +
-                "Last app in foreground: ${lastForeground ?: "unknown"}. " +
-                "The launch was probably blocked by the system or by Honor's autostart/battery settings"
-        }
+        return describeLaunchResult(pkg, foreground)
     }
 }
 
@@ -101,3 +91,20 @@ internal fun appendTrimmed(existing: String, line: String, maxLines: Int): Strin
     lines.add(line)
     return lines.takeLast(maxLines).joinToString("\n")
 }
+
+/** One log line: timestamp, two spaces, message. Newlines are removed so one event stays on one line. */
+internal fun formatLogLine(stamp: String, message: String): String =
+    "$stamp  ${message.replace("\n", " ")}"
+
+/**
+ * Builds the log line for a launch check.
+ * [foregroundPackages] lists the apps that came to the foreground, oldest first.
+ */
+internal fun describeLaunchResult(pkg: String, foregroundPackages: List<String>): String =
+    if (pkg in foregroundPackages) {
+        "OK: $pkg is open (came to the foreground)"
+    } else {
+        "NOT OPEN: $pkg did not come to the foreground. " +
+            "Last app in foreground: ${foregroundPackages.lastOrNull() ?: "unknown"}. " +
+            "The launch was probably blocked by the system or by Honor's autostart/battery settings"
+    }

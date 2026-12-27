@@ -22,9 +22,11 @@ Developed and tested on an Honor X5c (Android 15).
 
 1. Open the project folder in Android Studio and wait for the Gradle sync.
 2. Connect a phone with USB debugging on and press **Run**, or use **Build > Build APK(s)**.
-   The debug APK ends up in `app/build/outputs/apk/debug/app-debug.apk`.
+   The debug APK ends up in `androidApp/build/outputs/apk/debug/app-debug.apk`.
 
 Run the unit tests with `./gradlew test` (Windows: `gradlew.bat test`).
+The tests need JUnit, so `androidApp/build.gradle.kts` must contain
+`testImplementation("junit:junit:4.13.2")` inside `dependencies { }` (the standard templates already include it).
 
 ## Phone setup
 
@@ -71,7 +73,7 @@ adb shell am broadcast -a android.intent.action.QUICKBOOT_POWERON -n com.example
 
 1. In the Project panel (Android view) right-click the package `com.example.autostart`,
    choose **Refactor > Rename**, pick **Rename package** and enter your new name.
-2. In `app/build.gradle.kts` change both `namespace` and `applicationId` to the same name.
+2. In `androidApp/build.gradle.kts` change both `namespace` and `applicationId` to the same name.
 3. Update the package in the `adb` command above.
 
 The manifest uses relative class names (`.MainActivity`), so it needs no change.
@@ -83,7 +85,7 @@ Signing keys must never be committed. `.gitignore` already excludes `keystore.pr
 1. Create a keystore: **Build > Generate Signed App Bundle / APK > Create new...**
    and keep the file and passwords somewhere safe. You need the same key for every future update.
 2. Copy `keystore.properties.example` to `keystore.properties` and fill in your values.
-3. Add this to the top of `app/build.gradle.kts` (imports must be the first lines):
+3. Add this to the top of `androidApp/build.gradle.kts` (imports must be the first lines):
 
 ```kotlin
 import java.io.FileInputStream
@@ -118,7 +120,7 @@ if (keystoreProps.isNotEmpty()) {
 }
 ```
 
-6. Build with `./gradlew assembleRelease`. The APK is in `app/build/outputs/apk/release/`.
+6. Build with `./gradlew assembleRelease`. The APK is in `androidApp/build/outputs/apk/release/`.
 
 ## Limitations
 
