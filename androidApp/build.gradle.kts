@@ -12,7 +12,7 @@ kotlin {
 }
 dependencies {
     implementation(project(":shared"))
-
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.androidx.activity.compose)
 
     implementation(libs.compose.uiToolingPreview)
