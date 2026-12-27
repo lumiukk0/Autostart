@@ -6,7 +6,9 @@ import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.util.TypedValue
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -70,3 +72,24 @@ fun Context.styledButton(p: Palette, label: String, filled: Boolean, onClick: ()
         setPadding(dp(18), dp(10), dp(18), dp(10))
         setOnClickListener { onClick() }
     }
+
+/** Keeps content clear of the status bar, navigation bar and display cutout. */
+@Suppress("DEPRECATION")
+fun LinearLayout.applyInsets(sidePx: Int, extraPx: Int) {
+    setOnApplyWindowInsetsListener { v, insets ->
+        val top: Int
+        val bottom: Int
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bars = insets.getInsets(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
+            )
+            top = bars.top
+            bottom = bars.bottom
+        } else {
+            top = insets.systemWindowInsetTop
+            bottom = insets.systemWindowInsetBottom
+        }
+        v.setPadding(sidePx, top + extraPx, sidePx, bottom + extraPx)
+        insets
+    }
+}

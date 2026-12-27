@@ -17,8 +17,7 @@ class BootReceiver : BroadcastReceiver() {
         val app = context.applicationContext
         Logger.add(app, "Received broadcast: ${intent.action}")
 
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != "android.intent.action.QUICKBOOT_POWERON") {
+        if (!isBootAction(intent.action)) {
             Logger.add(app, "Ignored: not a boot action")
             return
         }
@@ -89,3 +88,7 @@ class BootReceiver : BroadcastReceiver() {
         }, 500)
     }
 }
+
+internal fun isBootAction(action: String?): Boolean =
+    action == "android.intent.action.BOOT_COMPLETED" ||
+        action == "android.intent.action.QUICKBOOT_POWERON"

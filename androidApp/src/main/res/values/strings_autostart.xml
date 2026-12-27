@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_title">AutoStart</string>
+
+    <!-- Main screen -->
+    <string name="btn_logs">Logs</string>
+    <string name="btn_disable">Disable</string>
+    <string name="btn_open">Open</string>
+    <string name="btn_test">Test now (simulate reboot)</string>
+    <string name="section_choose">Choose the app to start</string>
+    <string name="status_on">STARTS AFTER REBOOT</string>
+    <string name="status_off">AUTOSTART IS OFF</string>
+    <string name="status_none">No app selected</string>
+    <string name="check_overlay">Display over other apps</string>
+    <string name="check_battery">Unrestricted battery</string>
+    <string name="check_usage">Usage access (checks app opened)</string>
+    <string name="state_granted">Granted</string>
+    <string name="state_not_granted">Not granted - tap Open</string>
+    <string name="state_unrestricted">Unrestricted</string>
+    <string name="state_restricted">Restricted - tap Open</string>
+    <string name="state_usage_missing">Not granted - optional, tap Open</string>
+    <string name="toast_saved">Saved: %1$s will start after reboot</string>
+    <string name="toast_disabled">Autostart disabled</string>
+    <string name="toast_choose_first">Choose an app first</string>
+    <string name="toast_simulating">Simulating reboot - check the Logs page</string>
+
+    <!-- Log screen -->
+    <string name="btn_back">Back</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="btn_copy">Copy</string>
+    <string name="btn_clear">Clear</string>
+    <string name="log_title">Logs</string>
+    <string name="log_device_header">DEVICE AND STATUS</string>
+    <string name="log_empty">No events yet.\nPress \"Test now\" on the main screen, or reboot the phone.</string>
+    <string name="log_copied">Log copied</string>
+    <string name="log_clip_label">AutoStart log</string>
+</resources>

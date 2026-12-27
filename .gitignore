@@ -1,19 +1,19 @@
+# Gradle / Android Studio
 *.iml
-.kotlin
-.gradle
-**/build/
-xcuserdata
-!src/**/build/
+.gradle/
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
 local.properties
-.idea
 .DS_Store
-captures
-.externalNativeBuild
-.cxx
-*.xcodeproj/*
-!*.xcodeproj/project.pbxproj
-!*.xcodeproj/xcshareddata/
-!*.xcodeproj/project.xcworkspace/
-!*.xcworkspace/contents.xcworkspacedata
-**/xcshareddata/WorkspaceSettings.xcsettings
-node_modules/
+
+# Build output
+*.apk
+*.aab
+
+# Signing secrets - never commit these
+keystore.properties
+*.jks
+*.keystore

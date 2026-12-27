@@ -27,13 +27,13 @@ class LogActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(styledButton(p, "< Back", false) { finish() })
-            addView(label("Logs", 22f, p.text, true), lp(0, -2, weight = 1f))
+            addView(styledButton(p, getString(R.string.btn_back), false) { finish() })
+            addView(label(getString(R.string.log_title), 22f, p.text, true), lp(0, -2, weight = 1f))
         }
 
         info = label("", 12f, p.text).apply { typeface = Typeface.MONOSPACE }
         val infoCard = card(p).apply {
-            addView(label("DEVICE AND STATUS", 12f, p.subtext, true))
+            addView(label(getString(R.string.log_device_header), 12f, p.subtext, true))
             addView(info, lp(-2, -2, top = 6))
         }
 
@@ -51,9 +51,9 @@ class LogActivity : Activity() {
 
         val buttons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(styledButton(p, "Refresh", false) { refresh() }, lp(0, -2, weight = 1f))
-            addView(styledButton(p, "Copy", true) { copyLog() }, lp(0, -2, weight = 1f))
-            addView(styledButton(p, "Clear", false) {
+            addView(styledButton(p, getString(R.string.btn_refresh), false) { refresh() }, lp(0, -2, weight = 1f))
+            addView(styledButton(p, getString(R.string.btn_copy), true) { copyLog() }, lp(0, -2, weight = 1f))
+            addView(styledButton(p, getString(R.string.btn_clear), false) {
                 Logger.clear(this@LogActivity)
                 refresh()
             }, lp(0, -2, weight = 1f))
@@ -67,13 +67,7 @@ class LogActivity : Activity() {
             addView(infoCard, lp(-1, -2, top = 12))
             addView(scroll, lp(-1, 0, top = 12, weight = 1f))
             addView(buttons, lp(-1, -2, top = 12))
-            setOnApplyWindowInsetsListener { v, insets ->
-                v.setPadding(
-                    dp(16), insets.systemWindowInsetTop + dp(8),
-                    dp(16), insets.systemWindowInsetBottom + dp(8)
-                )
-                insets
-            }
+            applyInsets(dp(16), dp(8))
         }
         setContentView(root)
     }
@@ -87,7 +81,7 @@ class LogActivity : Activity() {
         info.text = Diagnostics.summary(this)
         val text = Logger.read(this)
         logView.text = if (text.isEmpty()) {
-            "No events yet.\nPress \"Test now\" on the main screen, or reboot the phone."
+            getString(R.string.log_empty)
         } else text
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
@@ -95,7 +89,7 @@ class LogActivity : Activity() {
     private fun copyLog() {
         val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text = Diagnostics.summary(this) + "\n\n" + Logger.read(this)
-        clipboard.setPrimaryClip(ClipData.newPlainText("AutoStart log", text))
-        Toast.makeText(this, "Log copied", Toast.LENGTH_SHORT).show()
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.log_clip_label), text))
+        Toast.makeText(this, getString(R.string.log_copied), Toast.LENGTH_SHORT).show()
     }
 }

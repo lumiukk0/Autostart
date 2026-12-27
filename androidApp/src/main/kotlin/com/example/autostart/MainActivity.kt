@@ -4,10 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
@@ -47,10 +49,7 @@ class MainActivity : Activity() {
         selectedPkg = prefs.getString("pkg", null)
 
         val pm = packageManager
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        apps = pm.queryIntentActivities(launcherIntent, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+        apps = queryLauncherApps(pm)
         labels = apps.map { it.loadLabel(pm).toString() }
         icons = apps.map { it.loadIcon(pm) }
         appAdapter = AppAdapter()
@@ -59,8 +58,8 @@ class MainActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(label("AutoStart", 26f, p.text, true), lp(0, -2, weight = 1f))
-            addView(styledButton(p, "Logs", false) {
+            addView(label(getString(R.string.app_title), 26f, p.text, true), lp(0, -2, weight = 1f))
+            addView(styledButton(p, getString(R.string.btn_logs), false) {
                 startActivity(Intent(this@MainActivity, LogActivity::class.java))
             })
         }
@@ -79,7 +78,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             addView(statusIcon, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(14) })
             addView(statusTexts, lp(0, -2, weight = 1f))
-            addView(styledButton(p, "Disable", false) { disable() })
+            addView(styledButton(p, getString(R.string.btn_disable), false) { disable() })
         }
 
         // Checks card
@@ -87,9 +86,9 @@ class MainActivity : Activity() {
         batteryValue = label("", 13f, p.subtext, true)
         usageValue = label("", 13f, p.subtext, true)
         val checksCard = card(p).apply {
-            addView(checkRow("Display over other apps", overlayValue) { openOverlaySettings() })
-            addView(checkRow("Unrestricted battery", batteryValue) { openBatterySettings() }, lp(-1, -2, top = 8))
-            addView(checkRow("Usage access (checks app opened)", usageValue) { openUsageSettings() }, lp(-1, -2, top = 8))
+            addView(checkRow(getString(R.string.check_overlay), overlayValue) { openOverlaySettings() })
+            addView(checkRow(getString(R.string.check_battery), batteryValue) { openBatterySettings() }, lp(-1, -2, top = 8))
+            addView(checkRow(getString(R.string.check_usage), usageValue) { openUsageSettings() }, lp(-1, -2, top = 8))
         }
 
         // App list
@@ -114,18 +113,12 @@ class MainActivity : Activity() {
             addView(statusCard, lp(-1, -2, top = 12))
             addView(checksCard, lp(-1, -2, top = 12))
             addView(
-                styledButton(p, "Test now (simulate reboot)", true) { testNow() },
+                styledButton(p, getString(R.string.btn_test), true) { testNow() },
                 lp(-1, -2, top = 12)
             )
-            addView(label("Choose the app to start", 13f, p.subtext, true), lp(-2, -2, top = 16))
+            addView(label(getString(R.string.section_choose), 13f, p.subtext, true), lp(-2, -2, top = 16))
             addView(listCard, lp(-1, 0, top = 8, weight = 1f))
-            setOnApplyWindowInsetsListener { v, insets ->
-                v.setPadding(
-                    dp(16), insets.systemWindowInsetTop + dp(8),
-                    dp(16), insets.systemWindowInsetBottom + dp(8)
-                )
-                insets
-            }
+            applyInsets(dp(16), dp(8))
         }
         setContentView(root)
     }
@@ -145,25 +138,25 @@ class MainActivity : Activity() {
                 addView(value)
             }
             addView(texts, lp(0, -2, weight = 1f))
-            addView(styledButton(p, "Open", false) { onOpen() })
+            addView(styledButton(p, getString(R.string.btn_open), false) { onOpen() })
         }
 
     private fun refresh() {
         val overlay = Settings.canDrawOverlays(this)
-        overlayValue.text = if (overlay) "Granted" else "Not granted - tap Open"
+        overlayValue.text = getString(if (overlay) R.string.state_granted else R.string.state_not_granted)
         overlayValue.setTextColor(if (overlay) p.good else p.bad)
 
         val battery = isBatteryUnrestricted()
-        batteryValue.text = if (battery) "Unrestricted" else "Restricted - tap Open"
+        batteryValue.text = getString(if (battery) R.string.state_unrestricted else R.string.state_restricted)
         batteryValue.setTextColor(if (battery) p.good else p.bad)
 
         val usage = LaunchVerifier.hasUsageAccess(this)
-        usageValue.text = if (usage) "Granted" else "Not granted - optional, tap Open"
+        usageValue.text = getString(if (usage) R.string.state_granted else R.string.state_usage_missing)
         usageValue.setTextColor(if (usage) p.good else p.subtext)
 
         val pkg = selectedPkg
         if (pkg != null) {
-            statusLabel.text = "STARTS AFTER REBOOT"
+            statusLabel.text = getString(R.string.status_on)
             statusApp.text = appName(pkg)
             try {
                 statusIcon.setImageDrawable(packageManager.getApplicationIcon(pkg))
@@ -172,8 +165,8 @@ class MainActivity : Activity() {
                 statusIcon.visibility = View.GONE
             }
         } else {
-            statusLabel.text = "AUTOSTART IS OFF"
-            statusApp.text = "No app selected"
+            statusLabel.text = getString(R.string.status_off)
+            statusApp.text = getString(R.string.status_none)
             statusIcon.visibility = View.GONE
         }
         appAdapter.notifyDataSetChanged()
@@ -185,7 +178,7 @@ class MainActivity : Activity() {
         prefs.edit().putString("pkg", pkg).apply()
         Logger.add(this, "Selected app: ${labels[position]} ($pkg)")
         refresh()
-        Toast.makeText(this, "Saved: ${labels[position]} will start after reboot", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.toast_saved, labels[position]), Toast.LENGTH_LONG).show()
     }
 
     private fun disable() {
@@ -193,19 +186,19 @@ class MainActivity : Activity() {
         prefs.edit().remove("pkg").apply()
         Logger.add(this, "Autostart disabled")
         refresh()
-        Toast.makeText(this, "Autostart disabled", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.toast_disabled), Toast.LENGTH_SHORT).show()
     }
 
     private fun testNow() {
         if (selectedPkg == null) {
-            Toast.makeText(this, "Choose an app first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_choose_first), Toast.LENGTH_SHORT).show()
             return
         }
         Logger.add(this, "Test: simulating boot broadcast")
         sendBroadcast(
             Intent("android.intent.action.QUICKBOOT_POWERON").setClass(this, BootReceiver::class.java)
         )
-        Toast.makeText(this, "Simulating reboot - check the Logs page", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.toast_simulating), Toast.LENGTH_LONG).show()
     }
 
     private fun openOverlaySettings() {
@@ -233,12 +226,23 @@ class MainActivity : Activity() {
         return power.isIgnoringBatteryOptimizations(packageName)
     }
 
-    private fun appName(pkg: String): String =
-        try {
-            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
-        } catch (e: Exception) {
-            pkg
+    private fun appName(pkg: String): String {
+        val i = apps.indexOfFirst { it.activityInfo.packageName == pkg }
+        return if (i >= 0) labels[i] else pkg
+    }
+
+    @Suppress("DEPRECATION")
+    private fun queryLauncherApps(pm: PackageManager): List<ResolveInfo> {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val found = if (Build.VERSION.SDK_INT >= 33) {
+            pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+        } else {
+            pm.queryIntentActivities(intent, 0)
         }
+        return found
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+    }
 
     private inner class AppAdapter : BaseAdapter() {
         override fun getCount() = apps.size

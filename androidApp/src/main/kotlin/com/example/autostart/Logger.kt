@@ -23,10 +23,7 @@ object Logger {
         val stamp = SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
         val line = "$stamp  ${message.replace("\n", " ")}"
         val old = prefs.getString(KEY, "") ?: ""
-        val lines = if (old.isEmpty()) mutableListOf<String>() else old.split("\n").toMutableList()
-        lines.add(line)
-        val kept = if (lines.size > MAX_LINES) lines.takeLast(MAX_LINES) else lines
-        prefs.edit().putString(KEY, kept.joinToString("\n")).commit()
+        prefs.edit().putString(KEY, appendTrimmed(old, line, MAX_LINES)).commit()
     }
 
     @Synchronized
@@ -61,6 +58,7 @@ object Diagnostics {
 
 object LaunchVerifier {
 
+    @Suppress("DEPRECATION")
     fun hasUsageAccess(context: Context): Boolean {
         val ops = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
         val mode = ops.checkOpNoThrow(
@@ -70,6 +68,7 @@ object LaunchVerifier {
     }
 
     /** Describes whether [pkg] came to the foreground since [sinceMs]. */
+    @Suppress("DEPRECATION")
     fun check(context: Context, pkg: String, sinceMs: Long): String {
         if (!hasUsageAccess(context)) {
             return "CANNOT VERIFY if $pkg is open: enable Usage access on the main screen"
@@ -94,4 +93,11 @@ object LaunchVerifier {
                 "The launch was probably blocked by the system or by Honor's autostart/battery settings"
         }
     }
+}
+
+/** Appends [line] to [existing] (newline separated) and keeps only the newest [maxLines] lines. */
+internal fun appendTrimmed(existing: String, line: String, maxLines: Int): String {
+    val lines = if (existing.isEmpty()) mutableListOf<String>() else existing.split("\n").toMutableList()
+    lines.add(line)
+    return lines.takeLast(maxLines).joinToString("\n")
 }
