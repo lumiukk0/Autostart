@@ -50,7 +50,10 @@ class MainActivity : Activity() {
 
         val pm = packageManager
         apps = queryLauncherApps(pm)
-        labels = apps.map { it.loadLabel(pm).toString() }
+        labels = apps.map {
+            val name = it.loadLabel(pm).toString()
+            if (it.activityInfo.packageName == packageName) getString(R.string.label_this_app, name) else name
+        }
         icons = apps.map { it.loadIcon(pm) }
         appAdapter = AppAdapter()
 
@@ -239,9 +242,7 @@ class MainActivity : Activity() {
         } else {
             pm.queryIntentActivities(intent, 0)
         }
-        return found
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(pm).toString().lowercase() }
+        return found.sortedBy { it.loadLabel(pm).toString().lowercase() }
     }
 
     private inner class AppAdapter : BaseAdapter() {

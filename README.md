@@ -6,7 +6,7 @@ Developed and tested on an Honor X5c (Android 15).
 
 ## How it works
 
-1. You pick one app in the list. The package name is stored in `SharedPreferences`.
+1. You pick one app in the list. AutoStart itself is in the list too, marked "(this app)". The package name is stored in `SharedPreferences`.
 2. `BootReceiver` listens for `BOOT_COMPLETED` (and `QUICKBOOT_POWERON`).
 3. On boot it adds a 1x1 invisible overlay window, starts the chosen app, then removes the overlay.
    Android 15 only lets an app start activities from the background if it has a visible overlay window.

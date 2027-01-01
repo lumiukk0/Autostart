@@ -8,6 +8,7 @@
     <string name="btn_open">Open</string>
     <string name="btn_test">Test now (simulate reboot)</string>
     <string name="section_choose">Choose the app to start</string>
+    <string name="label_this_app">%1$s (this app)</string>
     <string name="status_on">STARTS AFTER REBOOT</string>
     <string name="status_off">AUTOSTART IS OFF</string>
     <string name="status_none">No app selected</string>
